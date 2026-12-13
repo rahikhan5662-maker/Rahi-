@@ -1,6 +1,9 @@
 package com.jarvis.assistant
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -14,7 +17,7 @@ import kotlinx.coroutines.withContext
 
 class SettingsActivity : AppCompatActivity() {
 
-    private val models = listOf("gemini-3.5-flash-lite", "gemini-2.5-pro", "gemini-2.0-flash")
+    private val models = listOf("gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash")
     private val languages = listOf("English (India)" to "en-IN", "Hindi (India)" to "hi-IN")
 
     private lateinit var etKey: EditText
@@ -45,6 +48,29 @@ class SettingsActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnSave).setOnClickListener { save() }
         findViewById<Button>(R.id.btnTest).setOnClickListener { testConnection() }
+
+        findViewById<Button>(R.id.btnAccessibility).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        findViewById<Button>(R.id.btnNotifAccess).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+        findViewById<Button>(R.id.btnOverlay).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+        findViewById<Button>(R.id.btnBattery).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val acc = if (JarvisAccessibilityService.instance != null) "✅" else "❌"
+        val notif = if (JarvisNotificationListener.isEnabled(this)) "✅" else "❌"
+        val overlay = if (Settings.canDrawOverlays(this)) "✅" else "❌"
+        findViewById<TextView>(R.id.tvPermState).text =
+            "Accessibility $acc   Notification $notif   Overlay $overlay\n" +
+            "Battery: App info > Battery > Unrestricted chunein."
     }
 
     private fun save() {

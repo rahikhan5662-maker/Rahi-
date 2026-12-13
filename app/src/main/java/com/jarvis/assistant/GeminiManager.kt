@@ -37,6 +37,27 @@ object GeminiManager {
         call(apiKey, model, body)
     }
 
+    /** One-shot call that must return JSON. Used by the Agent to decide the next phone action. */
+    fun json(apiKey: String, model: String, system: String, userText: String): Result<String> = runCatching {
+        val gen = JSONObject()
+            .put("temperature", 0.3)
+            .put("maxOutputTokens", 2048)
+            .put("responseMimeType", "application/json")
+        // 2.5-flash can skip "thinking" (faster, cheaper); other models do not accept this setting.
+        if (model.startsWith("gemini-2.5-flash")) gen.put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
+        val body = JSONObject()
+            .put("systemInstruction", JSONObject().put(
+                "parts", JSONArray().put(JSONObject().put("text", system))
+            ))
+            .put("contents", JSONArray().put(
+                JSONObject().put("role", "user").put(
+                    "parts", JSONArray().put(JSONObject().put("text", userText))
+                )
+            ))
+            .put("generationConfig", gen)
+        call(apiKey, model, body)
+    }
+
     private fun buildConversationBody(): JSONObject {
         val contents = JSONArray()
         history.forEach { (role, text) ->

@@ -66,6 +66,45 @@
             android:text="Test API Connection" />
 
         <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Phone control permissions"
+            android:textColor="@color/jarvis_accent"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnAccessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Accessibility ON (tap, type, screen padhna)" />
+
+        <Button
+            android:id="@+id/btnNotifAccess"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. Notification access ON (WhatsApp/Gmail padhna)" />
+
+        <Button
+            android:id="@+id/btnOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="3. Display over other apps ON" />
+
+        <Button
+            android:id="@+id/btnBattery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="4. Battery: Unrestricted karein" />
+
+        <TextView
+            android:id="@+id/tvPermState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/jarvis_text" />
+
+        <TextView
             android:id="@+id/tvSettingsStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

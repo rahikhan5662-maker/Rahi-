@@ -27,8 +27,15 @@ object AppController {
 
     fun launch(ctx: Context, packageName: String): Boolean {
         val intent = ctx.packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        return start(ctx, intent)
+    }
+
+    /** Starts an activity even from a background service (uses the accessibility service context when available). */
+    fun start(ctx: Context, intent: Intent): Boolean = try {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        ctx.startActivity(intent)
-        return true
+        (JarvisAccessibilityService.instance ?: ctx).startActivity(intent)
+        true
+    } catch (e: Exception) {
+        false
     }
 }

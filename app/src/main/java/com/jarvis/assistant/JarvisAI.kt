@@ -7,8 +7,8 @@ object JarvisAI {
 
     fun localCommand(ctx: Context, input: String): String? {
         val name = extractAppName(input) ?: return null
-        val app = AppController.find(ctx, name)
-            ?: return "Sorry sir, '$name' naam ka app installed nahi mila."
+        // Unknown name (e.g. "open gmail and read mail") -> let the agent handle it.
+        val app = AppController.find(ctx, name) ?: return null
         return if (AppController.launch(ctx, app.packageName)) {
             "Opening ${app.label}, sir."
         } else {
