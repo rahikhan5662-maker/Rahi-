@@ -49,6 +49,7 @@ Rules:
 
     suspend fun run(ctx: Context, goal: String, say: (String) -> Unit) {
         // Fast path: plain "open <app>" needs no AI.
+        LocalCommands.handle(ctx, goal)?.let { remember(goal, it); say(it); return }
         JarvisAI.localCommand(ctx, goal)?.let { remember(goal, it); say(it); return }
 
         val key = SettingsManager.getApiKey(ctx)

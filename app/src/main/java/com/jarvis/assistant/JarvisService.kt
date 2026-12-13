@@ -147,7 +147,7 @@ class JarvisService : Service(), TextToSpeech.OnInitListener {
             runCommand(cmd)
         } else {
             awaitingCommand = true
-            speak("Yes sir?")
+            speak("हाँ बॉस")
         }
     }
 
@@ -175,6 +175,8 @@ class JarvisService : Service(), TextToSpeech.OnInitListener {
         recognizer = null
         pendingSpeech++
         tts?.language = Locale.forLanguageTag(SettingsManager.getLanguage(this))
+        tts?.setSpeechRate(1.15f)
+        tts?.setPitch(0.75f)
         tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "jarvis-${System.nanoTime()}")
     }
 
