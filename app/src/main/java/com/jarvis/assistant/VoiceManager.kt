@@ -29,6 +29,8 @@ class VoiceManager(
     fun speak(text: String) {
         if (!ttsReady) return
         tts.language = Locale.forLanguageTag(language)
+        tts.setSpeechRate(1.15f)
+        tts.setPitch(0.75f)
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis-reply")
     }
 
