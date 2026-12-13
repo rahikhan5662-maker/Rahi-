@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 
 class SettingsActivity : AppCompatActivity() {
 
-    private val models = listOf("gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash")
+    private val models = listOf("gemini-3.5-flash-lite", "gemini-2.5-pro", "gemini-2.0-flash")
     private val languages = listOf("English (India)" to "en-IN", "Hindi (India)" to "hi-IN")
 
     private lateinit var etKey: EditText
