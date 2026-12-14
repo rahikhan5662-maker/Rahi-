@@ -6,12 +6,14 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -24,6 +26,9 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var spModel: Spinner
     private lateinit var spLang: Spinner
     private lateinit var tvStatus: TextView
+    private lateinit var spVoice: Spinner
+    private lateinit var cbGeminiVoice: CheckBox
+    private var speaker: Speaker? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +39,11 @@ class SettingsActivity : AppCompatActivity() {
         spModel = findViewById(R.id.spModel)
         spLang = findViewById(R.id.spLang)
         tvStatus = findViewById(R.id.tvSettingsStatus)
+        spVoice = findViewById(R.id.spVoice)
+        cbGeminiVoice = findViewById(R.id.cbGeminiVoice)
+        spVoice.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, GeminiTts.VOICES)
+        spVoice.setSelection(GeminiTts.VOICES.indexOf(SettingsManager.getVoice(this)).coerceAtLeast(0))
+        cbGeminiVoice.isChecked = SettingsManager.useGeminiVoice(this)
 
         spModel.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, models)
         spLang.adapter = ArrayAdapter(
@@ -48,6 +58,7 @@ class SettingsActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnSave).setOnClickListener { save() }
         findViewById<Button>(R.id.btnTest).setOnClickListener { testConnection() }
+        findViewById<Button>(R.id.btnTestVoice).setOnClickListener { testVoice() }
 
         findViewById<Button>(R.id.btnAccessibility).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -78,9 +89,29 @@ class SettingsActivity : AppCompatActivity() {
             this,
             etKey.text.toString().trim(),
             models[spModel.selectedItemPosition],
-            languages[spLang.selectedItemPosition].second
+            languages[spLang.selectedItemPosition].second,
+            GeminiTts.VOICES[spVoice.selectedItemPosition],
+            cbGeminiVoice.isChecked
         )
         tvStatus.text = "Settings save ho gayi (encrypted storage)."
+    }
+
+    private fun testVoice() {
+        save()
+        GeminiTts.lastError = ""
+        if (speaker == null) speaker = Speaker(applicationContext, lifecycleScope) {}
+        speaker?.stop()
+        speaker?.speak("हाँ बॉस, मैं हाज़िर हूँ। आपकी सेवा में।")
+        tvStatus.text = "Awaaz chal rahi hai..."
+        lifecycleScope.launch {
+            delay(6000)
+            tvStatus.text = if (GeminiTts.lastError.isBlank()) "Awaaz test poora." else GeminiTts.lastError
+        }
+    }
+
+    override fun onDestroy() {
+        speaker?.release()
+        super.onDestroy()
     }
 
     private fun testConnection() {

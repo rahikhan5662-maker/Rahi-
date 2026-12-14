@@ -52,6 +52,33 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Jarvis ki awaaz"
+            android:textColor="@color/jarvis_accent"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spVoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <CheckBox
+            android:id="@+id/cbGeminiVoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Gemini ki bhaari awaaz (internet chahiye)"
+            android:textColor="@color/jarvis_text" />
+
+        <Button
+            android:id="@+id/btnTestVoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Awaaz test karo" />
+
         <Button
             android:id="@+id/btnSave"
             android:layout_width="match_parent"

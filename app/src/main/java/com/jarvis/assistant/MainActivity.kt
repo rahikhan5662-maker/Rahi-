@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ScrollView
@@ -84,7 +85,8 @@ class MainActivity : AppCompatActivity() {
             Manifest.permission.RECORD_AUDIO,
             Manifest.permission.ANSWER_PHONE_CALLS,
             Manifest.permission.CALL_PHONE,
-            Manifest.permission.READ_CONTACTS
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.SEND_SMS
         )
         if (Build.VERSION.SDK_INT >= 33) perms.add(Manifest.permission.POST_NOTIFICATIONS)
         allPermissions.launch(perms.toTypedArray())
@@ -95,7 +97,10 @@ class MainActivity : AppCompatActivity() {
         setStatus("JARVIS ● Background mein sun raha hai")
         btnService.postDelayed({ refreshServiceButton() }, 500)
         if (JarvisAccessibilityService.instance == null) {
-            appendChat("JARVIS", "Sir, phone control ke liye Settings me Accessibility aur Notification access ON kar dijiye.")
+            appendChat("JARVIS", "Boss, phone control ke liye Settings me Accessibility aur Notification access ON kar dijiye.")
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            appendChat("JARVIS", "Boss, neeli reactor light ke liye Settings me 'Display over other apps' ON kijiye.")
         }
     }
 

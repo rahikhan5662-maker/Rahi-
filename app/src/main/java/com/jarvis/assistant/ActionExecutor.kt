@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
+import android.telephony.SmsManager
 import android.telecom.TelecomManager
 import org.json.JSONObject
 import java.net.URLEncoder
@@ -30,6 +31,8 @@ object ActionExecutor {
             }
             "open_url" -> view(ctx, a.optString("url"))
             "whatsapp" -> whatsapp(ctx, a.optString("to"), a.optString("message"))
+            "sms" -> sms(ctx, a.optString("to"), a.optString("message"))
+            "remember" -> { Memory.addFact(ctx, a.optString("fact")); "yaad kar liya" }
             "call" -> call(ctx, a.optString("to"))
             "answer_call" -> telecom(ctx, accept = true)
             "end_call" -> telecom(ctx, accept = false)
@@ -66,6 +69,21 @@ object ActionExecutor {
         val ok = AppController.start(ctx, withPkg) || AppController.start(ctx, Intent(Intent.ACTION_VIEW, uri))
         return if (ok) "WhatsApp chat khul gayi, message likha hua hai. Ab Send button click karo."
         else "FAILED: WhatsApp open nahi hua"
+    }
+
+    private fun sms(ctx: Context, to: String, message: String): String {
+        if (message.isBlank()) return "FAILED: message khaali hai"
+        val num = findNumber(ctx, to) ?: return "FAILED: '$to' ka number nahi mila"
+        if (ctx.checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED)
+            return "FAILED: SMS permission nahi hai. App ke Settings me SMS permission dein."
+        return try {
+            val sm = (if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(SmsManager::class.java) else SmsManager.getDefault())
+                ?: return "FAILED: SMS service nahi mila"
+            sm.sendMultipartTextMessage(num, null, sm.divideMessage(message), null, null)
+            "SMS bhej diya"
+        } catch (e: Exception) {
+            "FAILED: SMS nahi gaya: ${e.message}"
+        }
     }
 
     private fun call(ctx: Context, to: String): String {

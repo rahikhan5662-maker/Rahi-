@@ -6,37 +6,27 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.speech.tts.TextToSpeech
-import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 
-/** Speech-to-text (SpeechRecognizer) and text-to-speech (TextToSpeech) in one place. */
+/** Speech-to-text (SpeechRecognizer) for the app screen; speech output goes through [Speaker]. */
 class VoiceManager(
     private val context: Context,
     private val onResultText: (String) -> Unit,
     private val onErrorText: (String) -> Unit
-) : TextToSpeech.OnInitListener {
+) {
 
     var language: String = SettingsManager.DEFAULT_LANG
 
-    private var ttsReady = false
-    private val tts = TextToSpeech(context.applicationContext, this)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val speaker = Speaker(context, scope) {}
     private var recognizer: SpeechRecognizer? = null
 
-    override fun onInit(status: Int) {
-        ttsReady = status == TextToSpeech.SUCCESS
-    }
+    fun speak(text: String) = speaker.speak(text)
 
-    fun speak(text: String) {
-        if (!ttsReady) return
-        tts.language = Locale.forLanguageTag(language)
-        tts.setSpeechRate(1.15f)
-        tts.setPitch(0.75f)
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis-reply")
-    }
-
-    fun stopSpeaking() {
-        tts.stop()
-    }
+    fun stopSpeaking() = speaker.stop()
 
     fun listen() {
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
@@ -63,7 +53,7 @@ class VoiceManager(
                 val text = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull()
-                if (!text.isNullOrBlank()) onResultText(text) else onErrorText("Kuch sunai nahi diya, sir.")
+                if (!text.isNullOrBlank()) onResultText(text) else onErrorText("Kuch sunai nahi diya, boss.")
             }
         })
         sr.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -74,7 +64,7 @@ class VoiceManager(
     }
 
     private fun describe(error: Int): String = when (error) {
-        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Kuch sunai nahi diya, sir."
+        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Kuch sunai nahi diya, boss."
         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Mic permission nahi hai."
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
             "Voice recognition ke liye internet chahiye."
@@ -83,7 +73,7 @@ class VoiceManager(
 
     fun release() {
         recognizer?.destroy()
-        tts.stop()
-        tts.shutdown()
+        speaker.release()
+        scope.cancel()
     }
 }
