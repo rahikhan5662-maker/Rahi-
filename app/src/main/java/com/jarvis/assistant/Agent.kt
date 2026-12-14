@@ -69,7 +69,7 @@ Rules:
         val recent = Memory.recentText(ctx, 10)
         val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE, d MMM yyyy, HH:mm"))
         val log = StringBuilder()
-        var lastSay = ""
+        var lastSay = ""; var nudges = 0
 
         for (step in 1..MAX_STEPS) {
             val screen = JarvisAccessibilityService.instance?.snapshot()
@@ -89,14 +89,14 @@ Rules:
 
             val action = obj.optJSONObject("action")
             val hasAction = action != null && action.optString("type").isNotEmpty() && action.optString("type") != "none"
-            val done = obj.optBoolean("done", !hasAction)
+            val done = obj.optBoolean("done", false)
 
             if (hasAction) {
                 val result = ActionExecutor.execute(ctx, action!!)
                 log.append("$step. ${action} -> $result\n")
                 delay(900) // let the screen settle
             }
-            if (done || !hasAction) { Memory.addTurn(ctx, goal, lastSay); return }
+            if (done) { Memory.addTurn(ctx, goal, lastSay); return }; if (!hasAction) { nudges++; if (nudges > 2) { Memory.addTurn(ctx, goal, lastSay); return }; log.append("$step. (no action given) -> Give the next action now, or set done=true if finished.\n") }
         }
         finish(ctx, goal, "Boss, ye kaam poora nahi ho paaya. Kuch step atak gaya.", say)
     }
