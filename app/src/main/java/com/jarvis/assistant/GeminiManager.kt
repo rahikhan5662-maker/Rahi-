@@ -79,7 +79,7 @@ object GeminiManager {
 
     private fun call(apiKey: String, model: String, body: JSONObject): String {
         require(apiKey.isNotBlank()) { "API key set nahi hai. Settings me Gemini key daalein." }
-        if (model.contains("flash")) { val gc = body.optJSONObject("generationConfig") ?: JSONObject(); gc.put("thinkingConfig", JSONObject().put("thinkingBudget", 0)); body.put("generationConfig", gc) }
+        if (model.startsWith("gemini-2.5-flash")) { val gc = body.optJSONObject("generationConfig") ?: JSONObject(); gc.put("thinkingConfig", JSONObject().put("thinkingBudget", 0)); body.put("generationConfig", gc) }
         val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
